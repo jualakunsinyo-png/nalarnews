@@ -1,4 +1,4 @@
-/* NalarNews - Auto-Update Indonesian News Portal Script */
+/* NalarNews - Auto-Update AGC Indonesian News Portal Script */
 document.addEventListener('DOMContentLoaded', () => {
   // 1. Dark / Light Theme Toggle
   const themeBtn = document.getElementById('themeToggle');
@@ -43,7 +43,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }, { passive: true });
   }
 
-  // 4. Live Auto-Update News Feed (Cloudflare Pages Function + Local Fallback)
+  // 4. AGC Live News Feed + Local Curated Articles
   const feedContainer = document.getElementById('newsFeedList');
   const syncStatusText = document.getElementById('syncStatusText');
   const syncBtn = document.getElementById('syncNowBtn');
@@ -51,7 +51,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const searchInput = document.getElementById('newsSearch');
   const catButtons = document.querySelectorAll('.cat-nav-btn');
 
-  // Pre-loaded curated articles (work offline/locally & on first paint)
   const localArticles = [
     {
       title: 'Cara Daftar NPWP Online Terbaru Lewat Sistem Coretax DJP dan Syarat NIK',
@@ -60,6 +59,7 @@ document.addEventListener('DOMContentLoaded', () => {
       source: 'NalarNews Ekonomi',
       time: 'Selasa, 22 Des 2026 17:10 WIB',
       image: 'assets/images/img-npwp-online.jpg',
+      fallbackImg: 'assets/images/img-npwp-online.jpg',
       url: 'artikel/cara-daftar-npwp-online-coretax.html',
       isLocal: true
     },
@@ -70,6 +70,7 @@ document.addEventListener('DOMContentLoaded', () => {
       source: 'NalarNews Finance',
       time: 'Selasa, 22 Des 2026 15:40 WIB',
       image: 'assets/images/img-umkm-kur.jpg',
+      fallbackImg: 'assets/images/img-umkm-kur.jpg',
       url: 'artikel/syarat-dan-cara-ajukan-kur-umkm.html',
       isLocal: true
     },
@@ -80,6 +81,7 @@ document.addEventListener('DOMContentLoaded', () => {
       source: 'NalarNews Inet',
       time: 'Selasa, 22 Des 2026 14:20 WIB',
       image: 'assets/images/img-keamanan-wa.jpg',
+      fallbackImg: 'assets/images/img-keamanan-wa.jpg',
       url: 'artikel/cara-mengamankan-whatsapp-dari-sadap-apk.html',
       isLocal: true
     },
@@ -90,6 +92,7 @@ document.addEventListener('DOMContentLoaded', () => {
       source: 'NalarNews Karier',
       time: 'Selasa, 22 Des 2026 12:55 WIB',
       image: 'assets/images/cover-karier.svg',
+      fallbackImg: 'assets/images/cover-karier.svg',
       url: 'artikel/cara-membuat-cv-ats-friendly-gratis.html',
       isLocal: true
     },
@@ -100,6 +103,7 @@ document.addEventListener('DOMContentLoaded', () => {
       source: 'NalarNews Karier',
       time: 'Selasa, 22 Des 2026 11:30 WIB',
       image: 'assets/images/img-freelance.jpg',
+      fallbackImg: 'assets/images/img-freelance.jpg',
       url: 'artikel/cara-mendapat-penghasilan-freelance-online.html',
       isLocal: true
     },
@@ -110,6 +114,7 @@ document.addEventListener('DOMContentLoaded', () => {
       source: 'NalarNews News',
       time: 'Selasa, 22 Des 2026 10:15 WIB',
       image: 'assets/images/cover-keuangan.svg',
+      fallbackImg: 'assets/images/cover-keuangan.svg',
       url: 'artikel/cara-cek-tagihan-listrik-pln-hemat-token.html',
       isLocal: true
     },
@@ -120,6 +125,7 @@ document.addEventListener('DOMContentLoaded', () => {
       source: 'NalarNews News',
       time: 'Selasa, 22 Des 2026 09:05 WIB',
       image: 'assets/images/img-pesangon-kerja.jpg',
+      fallbackImg: 'assets/images/img-pesangon-kerja.jpg',
       url: 'artikel/cara-menghitung-pesangon-phk-terbaru.html',
       isLocal: true
     },
@@ -130,6 +136,7 @@ document.addEventListener('DOMContentLoaded', () => {
       source: 'NalarNews Inet',
       time: 'Selasa, 22 Des 2026 08:10 WIB',
       image: 'assets/images/img-android-cepat.jpg',
+      fallbackImg: 'assets/images/img-android-cepat.jpg',
       url: 'artikel/cara-mempercepat-hp-android-lemot.html',
       isLocal: true
     }
@@ -165,15 +172,19 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     if (filtered.length === 0) {
-      feedContainer.innerHTML = '<div class="info-box"><strong>Berita tidak ditemukan</strong>Coba pilih kategori Semua Berita atau ubah kata kunci pencarian.</div>';
+      feedContainer.innerHTML = '<div class="info-box"><strong>Berita tidak ditemukan pada filter ini</strong>Klik "Semua Berita" atau ubah kata kunci pencarian Anda.</div>';
       return;
     }
 
-    feedContainer.innerHTML = filtered.map((item, idx) => `
+    feedContainer.innerHTML = filtered.map((item, idx) => {
+      const imgSrc = item.image || item.fallbackImg || 'assets/images/img-freelance.jpg';
+      const fallback = item.fallbackImg || 'assets/images/img-freelance.jpg';
+      const targetUrl = item.url || item.sourceUrl || '#';
+      return `
       <article class="news-list-item">
         <div class="news-thumb">
-          <a href="${item.url}" ${item.isLocal ? '' : `data-modal-idx="${idx}" class="open-reader"`}>
-            <img src="${item.image || 'assets/images/img-freelance.jpg'}" alt="${item.title.replace(/"/g, '&quot;')}" loading="lazy">
+          <a href="${targetUrl}">
+            <img src="${imgSrc}" alt="${item.title.replace(/"/g, '&quot;')}" loading="lazy" onerror="this.onerror=null;this.src='${fallback}';">
           </a>
         </div>
         <div class="news-content">
@@ -182,20 +193,19 @@ document.addEventListener('DOMContentLoaded', () => {
             <span class="news-time">${item.time}</span>
           </div>
           <h3>
-            <a href="${item.url}" ${item.isLocal ? '' : `data-modal-idx="${idx}" class="open-reader"`}>${item.title}</a>
+            <a href="${targetUrl}">${item.title}</a>
           </h3>
           <p>${item.summary}</p>
           <div class="news-actions">
-            ${item.isLocal
-              ? `<a href="${item.url}">Baca Selengkapnya &rarr;</a>`
-              : `<a href="${item.url}" data-modal-idx="${idx}" class="open-reader">Ringkasan Cepat</a> &middot; <a href="${item.url}" target="_blank" rel="noopener noreferrer">Sumber Asli &nearr;</a>`
-            }
+            <a href="${targetUrl}">Baca Artikel &rarr;</a>
+            ${item.sourceUrl ? `&middot; <a href="${item.sourceUrl}" target="_blank" rel="noopener noreferrer">Sumber Asli &nearr;</a>` : ''}
+            ${!item.isLocal ? `&middot; <a href="#" data-modal-idx="${idx}" class="open-reader">Ringkasan Cepat</a>` : ''}
           </div>
         </div>
       </article>
-    `).join('');
+      `;
+    }).join('');
 
-    // Attach modal reader handlers for live RSS items
     feedContainer.querySelectorAll('.open-reader').forEach((el) => {
       el.addEventListener('click', (e) => {
         e.preventDefault();
@@ -204,36 +214,68 @@ document.addEventListener('DOMContentLoaded', () => {
         modalTitle.textContent = item.title;
         modalMeta.textContent = `${item.source} • ${item.time}`;
         modalBody.textContent = item.summary;
-        modalSourceLink.href = item.url;
+        modalSourceLink.href = item.sourceUrl || item.url;
         modal.classList.add('open');
       });
     });
   };
 
-  // Fetch live RSS from Cloudflare Pages Function (/api/news) or static data/news.json
+  // Fetch live AGC news from: 1) /api/news (Cloudflare), 2) data/news.json (GitHub AGC), 3) rss2json public proxy (local fallback)
   const fetchLiveNews = async () => {
-    if (syncStatusText) syncStatusText.textContent = 'Mengambil berita viral terbaru dari sumber Indonesia...';
+    if (syncStatusText) syncStatusText.textContent = 'Menyinkronkan berita viral terbaru...';
     try {
-      let res = await fetch('/api/news');
-      if (!res.ok) {
-        // Fallback to GitHub Actions generated data/news.json if running on static host
-        res = await fetch('data/news.json');
+      let data = null;
+
+      // 1. Try Cloudflare Pages Function
+      try {
+        const res = await fetch('/api/news');
+        if (res.ok) data = await res.json();
+      } catch { /* ignore on local file:// */ }
+
+      // 2. Try GitHub Actions generated data/news.json
+      if (!data || !Array.isArray(data.items) || data.items.length === 0) {
+        try {
+          const res2 = await fetch('data/news.json');
+          if (res2.ok) data = await res2.json();
+        } catch { /* ignore on file:// */ }
       }
-      if (res.ok) {
-        const data = await res.json();
-        if (Array.isArray(data.items) && data.items.length > 0) {
-          allNews = [...data.items, ...localArticles];
-          if (syncStatusText) {
-            syncStatusText.textContent = `Auto-Update Aktif • ${data.items.length} berita viral terbaru dimuat (${new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })} WIB)`;
+
+      // 3. Try live CORS-friendly rss2json fallback if still empty
+      if (!data || !Array.isArray(data.items) || data.items.length === 0) {
+        const res3 = await fetch('https://api.rss2json.com/v1/api.json?rss_url=https%3A%2F%2Fwww.cnnindonesia.com%2Fnasional%2Frss');
+        if (res3.ok) {
+          const rss = await res3.json();
+          if (Array.isArray(rss.items)) {
+            data = {
+              items: rss.items.slice(0, 10).map((it) => ({
+                title: it.title,
+                summary: (it.description || '').replace(/<[^>]*>/g, ' ').trim().slice(0, 200) + '...',
+                category: 'nasional',
+                source: 'CNN Indonesia',
+                time: it.pubDate || 'Terkini',
+                image: it.thumbnail || it.enclosure?.link || 'assets/images/img-freelance.jpg',
+                fallbackImg: 'assets/images/img-freelance.jpg',
+                url: it.link,
+                sourceUrl: it.link,
+                isLocal: false
+              }))
+            };
           }
-          renderNews();
-          return;
         }
       }
-      throw new Error('Offline/Local mode');
+
+      if (data && Array.isArray(data.items) && data.items.length > 0) {
+        allNews = [...data.items, ...localArticles];
+        if (syncStatusText) {
+          syncStatusText.textContent = `Auto-Update Aktif • ${data.items.length} berita viral & ${localArticles.length} panduan siap dibaca`;
+        }
+        renderNews();
+        return;
+      }
+      throw new Error('No external feed');
     } catch {
       if (syncStatusText) {
-        syncStatusText.textContent = 'Mode Lokal • Berita siap auto-sync otomatis saat di-deploy ke Cloudflare Pages';
+        syncStatusText.textContent = `Menampilkan ${localArticles.length} berita & panduan unggulan (Siap Auto-Sync di Cloudflare)`;
       }
       renderNews();
     }
@@ -242,7 +284,6 @@ document.addEventListener('DOMContentLoaded', () => {
   if (feedContainer) {
     renderNews();
     fetchLiveNews();
-    // Auto-refresh every 10 minutes automatically
     setInterval(fetchLiveNews, 600000);
   }
 
