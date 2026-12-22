@@ -1,0 +1,2 @@
+# Ganti pub-0000000000000000 dengan Publisher ID Google AdSense Anda (tanpa "ca-")
+google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0

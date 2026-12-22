@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <defs>
+    <linearGradient id="g5" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#312e81"/>
+      <stop offset="100%" stop-color="#0f766e"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#g5)"/>
+  <rect x="470" y="110" width="230" height="230" rx="20" fill="#ffffff" opacity="0.1" stroke="#5eead4" stroke-width="2"/>
+  <circle cx="585" cy="195" r="42" fill="#2dd4bf" opacity="0.7"/>
+  <rect x="525" y="255" width="120" height="16" rx="8" fill="#ffffff" opacity="0.8"/>
+  <text x="80" y="200" font-family="sans-serif" font-size="34" font-weight="bold" fill="#ffffff">Karier &amp; Remote Work</text>
+  <text x="80" y="245" font-family="sans-serif" font-size="22" fill="#99f6e4">Kerja Fleksibel &amp; Efektif</text>
+</svg>
